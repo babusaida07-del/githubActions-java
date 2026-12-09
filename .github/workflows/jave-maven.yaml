@@ -43,9 +43,12 @@ jobs:
            -Dsonar.projectKey=webcalulator \
            -Dsonar.host.url=${{env.SONAR_HOST_URL}} \
            -Dsonar.token=${{env.SONAR_TOKEN}}
-      # Step 9: Maven Package
-      - name: Maven Build
-        run: mvn package
+          # nexus
+      - name: nexus job
+        env:
+          NEXUS_USERNAME: ${{ secrets.NEXUS_USERNAME }}
+          NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD }}
+        run: mvn -s settings.xml deploy
 
       # Step 10: List Build Artifacts
       - name: List Build Artifacts
