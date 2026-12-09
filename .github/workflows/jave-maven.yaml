@@ -1,23 +1,29 @@
-name: Git clone and Maven build
+name: Git Clone and Maven Build
 
 on:
   push:
     branches:
       - main
+
   pull_request:
     branches:
       - main
+
   workflow_dispatch:
 
 jobs:
   maven-build:
-    name: Clone repository and Maven build
+    name: Clone, Build and SonarQube Analysis
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout source code
+      # Step 1: Clone repository
+      - name: Checkout Source Code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
+      # Step 2: Set up Java
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -25,28 +31,51 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      - name: Check Java version
+      # Step 3: Check Java version
+      - name: Check Java Version
         run: java -version
 
-      - name: Check Maven version
+      # Step 4: Check Maven version
+      - name: Check Maven Version
         run: mvn -version
 
-      - name: Maven clean
+      # Step 5: Maven Clean
+      - name: Maven Clean
         run: mvn clean
 
-      - name: Maven compile
+      # Step 6: Maven Compile
+      - name: Maven Compile
         run: mvn compile
 
-      - name: Maven test
+      # Step 7: Maven Test
+      - name: Maven Test
         run: mvn test
 
-      - name: Maven package
+      # Step 8: SonarQube Analysis
+            # Step 5: SonarQube Analysis and Nexus Deployment
+      - name: Build Analyze and Deploy
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+          NEXUS_USERNAME: ${{ secrets.NEXUS_USERNAME }}
+          NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD }}
+        run: |
+          mvn -s settings.xml clean verify \
+            org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+            deploy \
+            -Dsonar.projectKey=webcaluclator \
+            -Dsonar.host.url=$SONAR_HOST_URL \
+            -Dsonar.token=$SONAR_TOKEN
+      # Step 9: Maven Package
+      - name: Maven Build
         run: mvn package
 
-      - name: List build artifacts
+      # Step 10: List Build Artifacts
+      - name: List Build Artifacts
         run: ls -lh target/
 
-      - name: Upload Maven build artifact
+            # Step 11: Upload Build Artifact
+      - name: Upload Build Artifact
         uses: actions/upload-artifact@v4
         with:
           name: maven-build-artifact
