@@ -30,18 +30,6 @@ jobs:
       - name: Check Maven Version
         run: mvn -version
 
-      # Step 5: Maven Clean
-      - name: Maven Clean
-        run: mvn clean
-
-      # Step 6: Maven Compile
-      - name: Maven Compile
-        run: mvn compile
-
-      # Step 7: Maven Test
-      - name: Maven Test
-        run: mvn test
-
       # Step 8: SonarQube Analysis
             # Step 5: SonarQube Analysis and Nexus Deployment
       - name: Build Analyze and Deploy
@@ -53,8 +41,8 @@ jobs:
         run: |
           mvn clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
            -Dsonar.projectKey=webcalulator \
-           -Dsonar.host.url=$SONAR_HOST_URL \
-           -Dsonar.token=$SONAR_TOKEN
+           -Dsonar.host.url=${{env.SONAR_HOST_URL}} \
+           -Dsonar.token=${{env.SONAR_TOKEN}}
       # Step 9: Maven Package
       - name: Maven Build
         run: mvn package
