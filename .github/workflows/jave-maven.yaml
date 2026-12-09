@@ -27,4 +27,4 @@ jobs:
           mvn clean verify sonar:sonar \
             -Dsonar.host.url=$SONAR_HOST_URL \
             -Dsonar.token=$SONAR_TOKEN \
-            -Dsonar.projectKey=webapp
+            -Dsonar.projectKey=webcalulator \
